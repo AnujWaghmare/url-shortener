@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>URL Shortener - Professional Dashboard</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+</head>
+<body>
+    <div class="app">
+        <nav class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <span class="material-icons">link</span>
+                    <span class="logo-text">URLShort</span>
+                </div>
+            </div>
+            <ul class="nav-menu">
+                <li class="nav-item active" data-tab="shorten">
+                    <span class="material-icons">add_link</span>
+                    <span>Shorten URL</span>
+                </li>
+                <li class="nav-item" data-tab="analytics">
+                    <span class="material-icons">analytics</span>
+                    <span>Analytics</span>
+                </li>
+                <li class="nav-item" data-tab="history">
+                    <span class="material-icons">history</span>
+                    <span>History</span>
+                </li>
+            </ul>
+        </nav>
+
+        <main class="main-content">
+            <header class="top-bar">
+                <h1 class="page-title">URL Shortener Dashboard</h1>
+                <div class="user-info">
+                    <span class="material-icons">account_circle</span>
+                </div>
+            </header>
+
+            <div class="content">
+                <section class="tab-content active" id="shortenTab">
+                    <div class="card">
+                        <div class="card-header">
+                            <h2>Create Short URL</h2>
+                            <p>Transform long URLs into short, shareable links</p>
+                        </div>
+                        <div class="card-body">
+                            <form id="shortenForm">
+                                <div class="form-group">
+                                    <label for="originalUrl">Original URL</label>
+                                    <div class="input-wrapper">
+                                        <span class="material-icons input-icon">link</span>
+                                        <input type="url" id="originalUrl" placeholder="https://example.com/very-long-url" required>
+                                    </div>
+                                    <div class="validation-msg" id="urlValidation"></div>
+                                </div>
+                                
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label for="customAlias">Custom Alias (Optional)</label>
+                                        <div class="input-wrapper">
+                                            <span class="material-icons input-icon">edit</span>
+                                            <input type="text" id="customAlias" placeholder="my-custom-link">
+                                        </div>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="expiryHours">Expiry</label>
+                                        <div class="select-wrapper">
+                                            <select id="expiryHours">
+                                                <option value="">No expiry</option>
+                                                <option value="1">1 hour</option>
+                                                <option value="24">24 hours</option>
+                                                <option value="168">1 week</option>
+                                                <option value="720">1 month</option>
+                                            </select>
+                                            <span class="material-icons select-icon">expand_more</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <button type="submit" id="submitBtn" class="btn-primary">
+                                    <span class="material-icons">add_link</span>
+                                    <span class="btn-text">Generate Short URL</span>
+                                    <div class="spinner" id="loader"></div>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <div class="card result-card" id="resultSection" style="display: none;">
+                        <div class="card-header">
+                            <div class="success-indicator">
+                                <span class="material-icons">check_circle</span>
+                                <h3>URL Created Successfully</h3>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div class="url-result">
+                                <label>Short URL</label>
+                                <div class="url-display">
+                                    <input type="text" id="shortUrl" readonly>
+                                    <button id="copyBtn" class="btn-icon" title="Copy to clipboard">
+                                        <span class="material-icons">content_copy</span>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="result-actions">
+                                <div class="click-counter">
+                                    <span class="material-icons">mouse</span>
+                                    <span>Clicks: <strong id="clickCount">0</strong></span>
+                                </div>
+                                <button id="analyticsBtn" class="btn-secondary">
+                                    <span class="material-icons">analytics</span>
+                                    View Analytics
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="tab-content" id="analyticsTab">
+                    <div class="analytics-empty" id="analyticsEmpty">
+                        <div class="card">
+                            <div class="card-body">
+                                <div class="empty-state">
+                                    <div class="empty-icon">
+                                        <span class="material-icons">analytics</span>
+                                    </div>
+                                    <h3>No Analytics Available</h3>
+                                    <p>Create a short URL first to view analytics data</p>
+                                    <button class="btn-primary" onclick="app.switchTab('shorten')">
+                                        <span class="material-icons">add_link</span>
+                                        Create Short URL
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="analytics-content" id="analyticsContent" style="display: none;">
+                        <div class="card">
+                            <div class="card-header">
+                                <div class="header-content">
+                                    <div>
+                                        <h2>URL Analytics</h2>
+                                        <p>Performance metrics for your short URL</p>
+                                    </div>
+                                    <div class="header-actions">
+                                        <button class="btn-secondary" id="refreshAnalytics">
+                                            <span class="material-icons">refresh</span>
+                                            Refresh
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="card-body">
+                                <div class="stats-grid">
+                                    <div class="stat-card">
+                                        <div class="stat-icon clicks">
+                                            <span class="material-icons">mouse</span>
+                                        </div>
+                                        <div class="stat-content">
+                                            <span class="stat-value" id="totalClicks">0</span>
+                                            <span class="stat-label">Total Clicks</span>
+                                        </div>
+                                        <div class="stat-trend">
+                                            <span class="material-icons">trending_up</span>
+                                        </div>
+                                    </div>
+                                    <div class="stat-card">
+                                        <div class="stat-icon time">
+                                            <span class="material-icons">schedule</span>
+                                        </div>
+                                        <div class="stat-content">
+                                            <span class="stat-value" id="createdDate">-</span>
+                                            <span class="stat-label">Created</span>
+                                        </div>
+                                    </div>
+                                    <div class="stat-card">
+                                        <div class="stat-icon status">
+                                            <span class="material-icons" id="statusIcon">check_circle</span>
+                                        </div>
+                                        <div class="stat-content">
+                                            <span class="stat-value" id="urlStatus">Active</span>
+                                            <span class="stat-label">Status</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="url-details">
+                                    <div class="detail-header">
+                                        <h3>URL Details</h3>
+                                    </div>
+                                    <div class="detail-content">
+                                        <div class="detail-item">
+                                            <label>Short URL</label>
+                                            <div class="url-display-readonly">
+                                                <span class="material-icons">link</span>
+                                                <span id="analyticsShortUrl">-</span>
+                                                <button class="btn-icon" id="copyAnalyticsUrl">
+                                                    <span class="material-icons">content_copy</span>
+                                                </button>
+                                            </div>
+                                        </div>
+                                        <div class="detail-item">
+                                            <label>Original URL</label>
+                                            <div class="url-display-readonly">
+                                                <span class="material-icons">open_in_new</span>
+                                                <a id="originalUrlLink" href="#" target="_blank">-</a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="tab-content" id="historyTab">
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="header-content">
+                                <div>
+                                    <h2>URL History</h2>
+                                    <p>Your recently created short URLs</p>
+                                </div>
+                                <div class="header-actions">
+                                    <button class="btn-secondary">
+                                        <span class="material-icons">download</span>
+                                        Export
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div class="empty-state">
+                                <div class="empty-icon">
+                                    <span class="material-icons">history</span>
+                                </div>
+                                <h3>No History Available</h3>
+                                <p>URLs you create will appear here for easy access</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <div class="toast" id="toast">
+        <span class="material-icons toast-icon"></span>
+        <span class="toast-message"></span>
+    </div>
+
+    <script src="js/app.js"></script>
+</body>
+</html>
